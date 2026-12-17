@@ -34,4 +34,10 @@ with tempfile.TemporaryDirectory() as tmp:
     exp.write_text(json.dumps({"messages": [{"type": "message", "id": 9, "text": ["ملخص ", {"text": "الإسلامية"}], "file_name": "a.pdf"}]}), encoding="utf-8")
     assert index.from_export(exp, "FFXiFF")[0]["subject"] == "الإسلامية"
     subprocess.run(["node", str(ROOT / "tests" / "search.test.js"), str(out)], check=True)
+from datetime import datetime
+from types import SimpleNamespace as NS
+class Fake:  # قناة اختبارية: منشورات 1 و150 فقط
+    def get_messages(self, channel, ids):
+        return [NS(id=i, date=datetime(2026, 1, 1), raw_text="ملزمة الأحياء", file=None) if i in (1, 150) else None for i in ids]
+assert [r["id"] for r in index.scan(Fake(), "FFXiFF")] == [1, 150]
 print("indexer ok")

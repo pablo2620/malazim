@@ -14,6 +14,10 @@
 بعدها يعيد الفهرسة كاملة كل 3 ساعات تقريباً (قد يتأخر جدول GitHub): تظهر المنشورات الجديدة وتختفي المحذوفة.
 GitHub يوقف الجدولة في المستودعات العامة بعد 60 يوماً بلا نشاط؛ أعد تفعيلها من تبويب Actions.
 
+## القراءة عن طريق بوت (إذا حُجبت صفحة المعاينة عن GitHub)
+أضف بوتاً مشرفاً في القناة، ثم أضف في Settings ← Secrets and variables ← Actions:
+`API_ID` و `API_HASH` (من my.telegram.org) و `BOT_TOKEN` (من @BotFather).
+
 ## التشغيل على حاسوبك (Python 3.10+)
     pip install -r requirements.txt
     python indexer/index.py          # فهرسة كاملة

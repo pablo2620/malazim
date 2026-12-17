@@ -5,7 +5,7 @@
   python indexer/index.py --new              المنشورات الجديدة فقط
   python indexer/index.py --export result.json   من تصدير Telegram Desktop
 """
-import argparse, json, sqlite3, sys, time
+import argparse, json, os, sqlite3, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from extract import extract
@@ -69,6 +69,27 @@ def crawl(channel, stop_at=0, get=fetch, delay=1.0):
         time.sleep(delay)
     return list(rows.values())
 
+def scan(client, channel, batch=100, max_empty=5):
+    """يقرأ المنشورات برقمها (مسموح للبوت). يتوقف بعد 500 رقم متتالٍ بلا منشورات."""
+    rows, start, empty = [], 1, 0
+    while empty < max_empty:
+        messages = [m for m in client.get_messages(channel, ids=list(range(start, start + batch))) if m]
+        empty = 0 if messages else empty + 1
+        for m in messages:
+            name = m.file.name if m.file and m.file.name else ""
+            row = extract(m.id, channel, m.date.isoformat() if m.date else "", m.raw_text or "", name)
+            if row:
+                rows.append(row)
+        start += batch
+    print(f"  {channel}: {len(rows)} منشور عن طريق البوت")
+    return rows
+
+def bot_client():
+    from telethon.sync import TelegramClient
+    from telethon.sessions import StringSession
+    client = TelegramClient(StringSession(), int(os.environ["API_ID"]), os.environ["API_HASH"])
+    return client.start(bot_token=os.environ["BOT_TOKEN"])
+
 def from_export(path, channel):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     rows = []
@@ -114,9 +135,12 @@ def main():
     ap.add_argument("--channel", default=CHANNELS[0])
     a = ap.parse_args()
     db = connect()
+    client = bot_client() if os.environ.get("BOT_TOKEN") and not a.export else None
     for channel in ([a.channel] if a.export else CHANNELS):
         if a.export:
             rows, replace = from_export(a.export, channel), True
+        elif client:
+            rows, replace = scan(client, channel), True
         else:
             last = db.execute("SELECT MAX(id) FROM posts WHERE channel=?", (channel,)).fetchone()[0] or 0
             incremental = a.new and last > 0
