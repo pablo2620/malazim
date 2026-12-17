@@ -1,1 +1,1 @@
-{ "outputDirectory": "site" }
+{ "framework": null, "buildCommand": "", "installCommand": "", "outputDirectory": "site" }
