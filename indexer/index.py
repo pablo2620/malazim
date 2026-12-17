@@ -45,6 +45,7 @@ def fetch(url):
             if r.status_code == 200:
                 return r.text
             if 300 <= r.status_code < 400:
+                print(f"تحويل {r.status_code}: {url} -> {r.headers.get('Location')}", file=sys.stderr)
                 sys.exit("المعاينة العامة غير متاحة لهذه القناة (تم التحويل). استعمل --export، راجع README.")
             err = f"HTTP {r.status_code}"
         except requests.RequestException as e:
