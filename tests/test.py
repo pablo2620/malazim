@@ -40,4 +40,9 @@ class Fake:  # قناة اختبارية: منشورات 1 و150 فقط
     def get_messages(self, channel, ids):
         return [NS(id=i, date=datetime(2026, 1, 1), raw_text="ملزمة الأحياء", file=None) if i in (1, 150) else None for i in ids]
 assert [r["id"] for r in index.scan(Fake(), "FFXiFF")] == [1, 150]
+def w(title, year=0, date="2026-05-01"):
+    return index.wanted({"title": title, "text": "", "file": "", "year": year, "date": date})
+assert w("أحياء السادس العلمي", 2027) and w("الفصل الرابع فيزياء") and w("الفصل الخامس رياضيات")
+assert not w("رياضيات الثالث المتوسط") and not w("عربي السادس الأدبي") and not w("كيمياء الخامس العلمي")
+assert not w("أحياء", 2024) and not w("أحياء", 0, "2023-01-01")
 print("indexer ok")

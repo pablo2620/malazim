@@ -111,6 +111,8 @@
       return { found, fix };
     }
 
+    const studyYear = p => p.year || +String(p.date).slice(0, 4) || 0;
+
     function search(query, filters = {}) {
       const passes = p => Object.entries(filters).every(([k, v]) => !v || String(p[k]) === String(v));
       let q = [...new Set(tokens(query))].filter(t => !STOP.has(t));
@@ -145,7 +147,7 @@
       const full = list.filter(r => r.hit === q.length);
       const partial = !full.length;
       list = full.length ? full : list.filter(r => r.hit >= Math.max(1, Math.ceil(q.length * 0.6)));
-      list.sort((a, b) => b.hit - a.hit || b.score - a.score || String(b.post.date).localeCompare(String(a.post.date)));
+      list.sort((a, b) => b.hit - a.hit || studyYear(b.post) - studyYear(a.post) || b.score - a.score || String(b.post.date).localeCompare(String(a.post.date)));
       return { results: list, partial, corrected: fixed && list.length ? shown.join(" ") : null };
     }
 

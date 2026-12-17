@@ -5,10 +5,10 @@
   python indexer/index.py --new              المنشورات الجديدة فقط
   python indexer/index.py --export result.json   من تصدير Telegram Desktop
 """
-import argparse, json, os, sqlite3, sys, time
+import argparse, json, os, re, sqlite3, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
-from extract import extract
+from extract import extract, norm
 
 ROOT = Path(__file__).parent.parent
 DB, OUT = ROOT / "data" / "posts.db", ROOT / "site" / "data" / "index.json"
@@ -120,9 +120,24 @@ def save(db, channel, rows, replace):
         db.executemany(f"INSERT OR REPLACE INTO posts VALUES({','.join('?' * len(FIELDS))})",
                        [[r[f] for f in FIELDS] for r in rows])
 
+# الموقع للسادس العلمي من 2026 فما بعد
+MIN_YEAR = 2026
+OTHER_GRADES = re.compile(r"(?:اول|ثاني|ثالث) (?:ال)?متوسط|ابتدايي|(?:رابع|خامس) (?:ال)?(?:علمي|ادبي|اعدادي)|سادس (?:ال)?ادبي|للادبي")
+SIXTH_SCIENCE = re.compile(r"(?:سادس (?:ال)?|لل)(?:علمي|احيايي|تطبيقي)")
+
+def wanted(p):
+    t = norm(f"{p['title']} {p['text']} {p['file']}").replace("_", " ")
+    if OTHER_GRADES.search(t) and not SIXTH_SCIENCE.search(t):
+        return False
+    year = p["year"] or int(p["date"][:4] or 0)
+    return year >= MIN_YEAR
+
 def export(db, out=OUT):
     db.row_factory = sqlite3.Row
     posts = [dict(r) for r in db.execute("SELECT * FROM posts ORDER BY date DESC, id DESC")]
+    total = len(posts)
+    posts = [p for p in posts if wanted(p)]
+    print(f"أخفينا {total - len(posts)} منشور قديم أو لصف آخر")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "posts": posts},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
