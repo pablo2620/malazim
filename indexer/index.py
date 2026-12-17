@@ -136,7 +136,13 @@ def export(db, out=OUT):
     db.row_factory = sqlite3.Row
     posts = [dict(r) for r in db.execute("SELECT * FROM posts ORDER BY date DESC, id DESC")]
     total = len(posts)
-    posts = [p for p in posts if wanted(p)]
+    from collections import Counter
+    print("سنوات النص:", sorted(Counter(p["year"] for p in posts).items()))
+    print("سنوات النشر:", sorted(Counter(p["date"][:4] for p in posts).items()))
+    print("صف آخر:", sum(bool(OTHER_GRADES.search(norm(p["title"] + " " + p["text"] + " " + p["file"]).replace("_", " "))) for p in posts))
+    kept = [p for p in posts if wanted(p)]
+    # حماية: إذا أخفى الفلتر أغلب القناة فالأرجح أنه غلط، فنعرض الكل
+    posts = kept if len(kept) >= total * 0.05 else posts
     print(f"أخفينا {total - len(posts)} منشور قديم أو لصف آخر")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "posts": posts},
