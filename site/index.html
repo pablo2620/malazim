@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملزمتي | محرك بحث الملازم والملخصات</title>
+<meta name="description" content="ابحث في ملازم وملخصات وكتب القناة وانتقل مباشرة إلى المنشور.">
+<meta name="theme-color" content="#0f4c35">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f4c35'/><path d='M9 8h11a3 3 0 0 1 3 3v13H12a3 3 0 0 1-3-3z' fill='%23fff'/><path d='M13 13h6M13 17h6' stroke='%2334b27b' stroke-width='2' stroke-linecap='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/><path d="M9 8h11a3 3 0 0 1 3 3v13H12a3 3 0 0 1-3-3z" fill="#fff"/><path d="M13 13h6M13 17h6" stroke="#34b27b" stroke-width="2" stroke-linecap="round"/></svg>ملزمتي</a>
+  <button id="theme" class="ghost" type="button">الوضع الليلي</button>
+</header>
+<main>
+  <section class="hero">
+    <h1>كل ملازمك وملخصاتك، <em>في مكان واحد</em></h1>
+    <form id="form" role="search">
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="ابحث عن ملزمة، مدرس، مادة أو موضوع..." aria-label="كلمات البحث">
+      <button type="submit">بحث</button>
+    </form>
+    <div id="suggest" class="chips"></div>
+  </section>
+  <nav id="subjects" class="subjects" aria-label="المواد الدراسية"></nav>
+  <div id="filters" class="filters">
+    <select data-f="teacher" aria-label="المدرس"></select>
+    <select data-f="type" aria-label="نوع الملف"></select>
+    <select data-f="year" aria-label="السنة الدراسية"></select>
+    <select data-f="chapter" aria-label="الفصل"></select>
+    <button id="clear" class="ghost" type="button" hidden>مسح الكل</button>
+  </div>
+  <div class="head"><h2 id="heading">أحدث الملفات</h2><span id="count" aria-live="polite"></span></div>
+  <p id="note" class="note" hidden></p>
+  <div id="results" class="grid" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <button id="more" class="ghost more" type="button" hidden>عرض المزيد</button>
+</main>
+<footer id="foot"></footer>
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
